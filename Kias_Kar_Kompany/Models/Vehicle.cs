@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Kias_Kar_Kompany.Models
 {
@@ -6,12 +7,30 @@ namespace Kias_Kar_Kompany.Models
     {
         [Key]
         public int VehicleId { get; set; }
-        public required string VehicleName { get; set; }
-        public required string VehicleModel { get; set; }
-        public required int VehiclePrice { get; set; }
-        public required string VehicleType { get; set; } = "Sedan";
+
+        [Required]
+        [Display(Name = "Vehicle Name")]
+        public string VehicleName { get; set; } = string.Empty;
+
+        [Required]
+        [Display(Name = "Vehicle Model")]
+        public string VehicleModel { get; set; } = string.Empty;
+
+        [Required]
+        [Display(Name = "Vehicle Price")]
+        public int VehiclePrice { get; set; }
+
+        [Required]
+        [Display(Name = "Vehicle Type")]
+        public string VehicleType { get; set; } = "Sedan";
+
+        [Display(Name = "Vehicle Image URL")]
         public string? VehicleImageURL { get; set; }
 
+        [Display(Name = "Manufacturer")]
+        public int? ManufacturerId { get; set; }
+
+        [ForeignKey("ManufacturerId")]
         public Manufacturer? Manufacturer { get; set; }
     }
 }

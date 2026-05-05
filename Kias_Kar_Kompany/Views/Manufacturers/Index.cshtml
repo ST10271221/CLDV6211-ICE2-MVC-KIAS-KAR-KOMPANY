@@ -1,40 +1,33 @@
 ﻿@model IEnumerable<Kias_Kar_Kompany.Models.Manufacturer>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Manufacturers";
 }
 
-<h1>Index</h1>
+<h1>Manufacturers</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Add New Manufacturer</a>
 </p>
-<table class="table">
+
+<table class="table table-striped">
     <thead>
         <tr>
-            
-            <th>
-                @Html.DisplayNameFor(model => model.Manufacturer_Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Manufacturer_Country)
-            </th>
-                   
+            <th>Manufacturer Name</th>
+            <th>Country</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var manufacturer in Model)
         {
             <tr>
-                
+                <td>@manufacturer.Manufacturer_Name</td>
+                <td>@manufacturer.Manufacturer_Country</td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.Manufacturer_Name)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Manufacturer_Country)
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    <a asp-action="Details" asp-route-id="@manufacturer.Id">Details</a> |
+                    <a asp-action="Edit" asp-route-id="@manufacturer.Id">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@manufacturer.Id">Delete</a>
                 </td>
             </tr>
         }

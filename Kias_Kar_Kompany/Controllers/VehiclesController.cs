@@ -1,9 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Kias_Kar_Kompany.Data;
+﻿using Kias_Kar_Kompany.Data;
 using Kias_Kar_Kompany.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using System.Runtime.InteropServices;
 
 namespace Kias_Kar_Kompany.Controllers
 {
@@ -16,13 +15,12 @@ namespace Kias_Kar_Kompany.Controllers
             _context = context;
         }
 
-        // GET: VehiclesController
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Vehicle.ToListAsync());
+            var vehicles = _context.Vehicle.Include(v => v.Manufacturer);
+            return View(await vehicles.ToListAsync());
         }
 
-        // GET: VehiclesController/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -31,24 +29,26 @@ namespace Kias_Kar_Kompany.Controllers
             }
 
             var vehicle = await _context.Vehicle
+                .Include(v => v.Manufacturer)
                 .FirstOrDefaultAsync(m => m.VehicleId == id);
+
             if (vehicle == null)
             {
                 return NotFound();
             }
+
             return View(vehicle);
         }
 
-        // GET: VehiclesController/Create
         public IActionResult Create()
         {
+            ViewData["ManufacturerId"] = new SelectList(_context.Manufacturer, "Id", "Manufacturer_Name");
             return View();
         }
 
-        // POST: VehiclesController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("VehicleId, VehicleName, VehicleModel, VehiclePrice, VehicleType, VehicleImageURL")] Vehicle vehicle)
+        public async Task<IActionResult> Create([Bind("VehicleId,VehicleName,VehicleModel,VehiclePrice,VehicleType,VehicleImageURL,ManufacturerId")] Vehicle vehicle)
         {
             if (ModelState.IsValid)
             {
@@ -56,14 +56,99 @@ namespace Kias_Kar_Kompany.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
+            ViewData["ManufacturerId"] = new SelectList(_context.Manufacturer, "Id", "Manufacturer_Name", vehicle.ManufacturerId);
             return View(vehicle);
         }
 
-        // GET: VehiclesController/Edit/5
-        
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var vehicle = await _context.Vehicle.FindAsync(id);
+
+            if (vehicle == null)
+            {
+                return NotFound();
+            }
+
+            ViewData["ManufacturerId"] = new SelectList(_context.Manufacturer, "Id", "Manufacturer_Name", vehicle.ManufacturerId);
+            return View(vehicle);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("VehicleId,VehicleName,VehicleModel,VehiclePrice,VehicleType,VehicleImageURL,ManufacturerId")] Vehicle vehicle)
+        {
+            if (id != vehicle.VehicleId)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Update(vehicle);
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!VehicleExists(vehicle.VehicleId))
+                    {
+                        return NotFound();
+                    }
+
+                    throw;
+                }
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewData["ManufacturerId"] = new SelectList(_context.Manufacturer, "Id", "Manufacturer_Name", vehicle.ManufacturerId);
+            return View(vehicle);
+        }
+
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var vehicle = await _context.Vehicle
+                .Include(v => v.Manufacturer)
+                .FirstOrDefaultAsync(m => m.VehicleId == id);
+
+            if (vehicle == null)
+            {
+                return NotFound();
+            }
+
+            return View(vehicle);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var vehicle = await _context.Vehicle.FindAsync(id);
+
+            if (vehicle != null)
+            {
+                _context.Vehicle.Remove(vehicle);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private bool VehicleExists(int id)
         {
-            return _context.Vehicle.Any(e => e.VehicleId == id );
+            return _context.Vehicle.Any(e => e.VehicleId == id);
         }
     }
 }

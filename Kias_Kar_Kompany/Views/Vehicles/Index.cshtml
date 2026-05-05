@@ -1,58 +1,39 @@
 ﻿@model IEnumerable<Kias_Kar_Kompany.Models.Vehicle>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Vehicles";
 }
 
-<h1>Index</h1>
+<h1>Vehicles</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Add New Vehicle</a>
 </p>
-<table class="table">
+
+<table class="table table-striped">
     <thead>
         <tr>
-            
-            <th>
-                @Html.DisplayNameFor(model => model.VehicleName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.VehicleModel)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.VehiclePrice)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.VehicleType)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.VehicleImageURL)
-            </th>
+            <th>Vehicle Name</th>
+            <th>Model</th>
+            <th>Price</th>
+            <th>Type</th>
+            <th>Manufacturer</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var vehicle in Model)
         {
             <tr>
-                
+                <td>@vehicle.VehicleName</td>
+                <td>@vehicle.VehicleModel</td>
+                <td>R @vehicle.VehiclePrice</td>
+                <td>@vehicle.VehicleType</td>
+                <td>@vehicle.Manufacturer?.Manufacturer_Name</td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.VehicleName)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.VehicleModel)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.VehiclePrice)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.VehicleType)
-                </td>
-                <td>
-                    <img src="@item.VehicleImageURL") />
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@item.VehicleId">Details</a>
+                    <a asp-action="Details" asp-route-id="@vehicle.VehicleId">Details</a> |
+                    <a asp-action="Edit" asp-route-id="@vehicle.VehicleId">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@vehicle.VehicleId">Delete</a>
                 </td>
             </tr>
         }
